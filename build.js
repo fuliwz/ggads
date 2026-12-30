@@ -45,7 +45,7 @@ if (!Number.isFinite(Number(config.roundSeconds)) || Number(config.roundSeconds)
 if (!Number.isFinite(Number(config.requestTimeoutMs)) || Number(config.requestTimeoutMs) < 1000) fail('requestTimeoutMs must be at least 1000');
 const source = fs.readFileSync(srcPath, 'utf8');
 if (!source.includes(CONFIG_MARKER)) fail('config marker not found in src/dh.js');
-if (!source.includes('fetchPriority') || !source.includes('preconnect')) fail('early loading and preconnect support is required');
+if (!source.includes('fetchPriority') || !source.includes('STATIC_AD_FILES')) fail('early loading and automatic ad discovery support is required');
 
 const embedded = source.replace(
   CONFIG_MARKER,
