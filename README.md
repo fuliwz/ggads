@@ -1,6 +1,6 @@
 # GGADS
 
-GGADS is a static Cloudflare Pages loader. Ad provider scripts are bundled in this repository and served from the same site.
+GGADS is a static Cloudflare Pages ad loader. Ad provider scripts are bundled in this repository and served from the same site.
 
 ## Integration
 
@@ -12,31 +12,36 @@ Add the loader inside the publisher site's `<head>`:
 
 Do not use `defer` or wait for `window.onload`. The loader inserts one local provider script as soon as it executes and sets high fetch priority.
 
-## Local ad files
+## Add or remove ad creatives
 
-The loader randomly selects one of these files from the same Cloudflare Pages deployment:
+Put each ad creative directly in the top level of `dist/` as a JavaScript file:
 
-- `/shang.js`
-- `/xia.js`
+- `dist/shang.js`
+- `dist/xia.js`
+- `dist/ais.js`
+- `dist/aix.js`
 
-Both have 50/50 relative weight. The existing 60-second rotation and browser-side visitation state are preserved. A definite network error may try one fallback; an ambiguous timeout does not trigger a second script because the first may still execute late.
+At build time, `build.js` scans `dist/*.js`, excludes `dh.js`, sorts the remaining filenames, and embeds that list into the generated loader. All discovered ads have equal selection weight.
 
-The browser `load` event only means the JavaScript file arrived; it does not prove a creative rendered or was viewable.
+To add or remove an ad, add or delete its JS file and rebuild. No edit to `src/dh.js`, `config/ads.json`, or a separate manifest is required. The loader does not make a manifest request, so discovery adds no extra browser network round trip.
+
+## Selection and fallback
+
+- One ad is selected per page load.
+- Selection is randomized among providers not yet selected in the current 60-second browser-side rotation window.
+- A definite network error can fall back through the remaining available ads.
+- An ambiguous timeout does not inject another script because the first script may still execute late.
+- Desktop visitors skip ad creatives when `mobileOnly` is enabled.
+
+The browser `load` event only means the JavaScript resource arrived; it does not prove a creative rendered or was viewable.
 
 ## Statistics and diagnostics
 
-Histats remains enabled and is loaded independently during idle time:
-
-- `window._Hasync`
-- `window.__ggads_histats_loaded`
-
-GGADS diagnostics remain local to the visitor's browser:
+Histats remains enabled and is loaded independently during idle time. GGADS diagnostics remain local to the visitor's browser:
 
 - `window.__ggads_last_result`
 - `localStorage.__ggads_last_result_v3`
 - `ggads:result` custom event
-
-The diagnostic record includes selected provider, attempt status, duration, page path, browser UA, and supported network hints.
 
 ## Build
 
@@ -45,4 +50,4 @@ npm install
 npm run build
 ```
 
-Cloudflare Pages settings: build command `npm run build`, output directory `dist`. The build checks that `dist/shang.js` and `dist/xia.js` exist before producing the loader, and it does not overwrite those ad files.
+Cloudflare Pages settings: build command `npm run build`, output directory `dist`. The build generates `dist/dh.js` and `dist/index.html` without overwriting ad creative files.
