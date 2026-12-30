@@ -17,16 +17,23 @@
     : new URL("dh.js", location.href).href;
   var localBase = new URL(".", loaderUrl).href;
 
+  // The build embeds a sorted list of every dist/*.js ad file (except dh.js).
+  // No manifest request is needed, so ad selection adds no network round trip.
   config = Object.assign({}, config, {
-    preconnect: [],
-    ads: [
-      { id: "gg", name: "shang", url: new URL("shang.js", localBase).href, weight: 50, enabled: true },
-      { id: "td", name: "xia", url: new URL("xia.js", localBase).href, weight: 50, enabled: true }
-    ]
+    ads: (STATIC_AD_FILES || []).map(function (filename) {
+      var id = filename.replace(/\\.js$/i, "");
+      return {
+        id: id,
+        name: id,
+        url: new URL(filename, localBase).href,
+        weight: 1,
+        enabled: true
+      };
+    })
   });
   var startedAt = Date.now();
   var timeoutMs = Math.max(3000, Number(config.requestTimeoutMs) || 8000);
-  var maxFallbacks = Math.max(0, Math.min(1, Number(config.maxFallbacks) || 1));
+  var maxFallbacks = 0;
   var attempts = [];
   var completed = false;
   var loadedScript = null;
@@ -224,6 +231,9 @@
   });
 
   var order = getProviderOrder();
+  // A definite network error may fall through every remaining ad once.
+  // Ambiguous timeouts still stop immediately to prevent duplicate execution.
+  maxFallbacks = Math.max(0, order.length - 1);
   if (order.length) loadNext(order, 0);
   else record("no_provider", null);
 })();
