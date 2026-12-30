@@ -23,7 +23,9 @@ jobs:
         run: |
           test -s dist/dh.js
           node --check dist/dh.js
-          grep -q 'fyb.pages.dev/gg.js' dist/dh.js
-          grep -q 'fyb.pages.dev/td.js' dist/dh.js
+          grep -q 'shang.js' dist/dh.js
+          grep -q 'xia.js' dist/dh.js
+          grep -q 'ais.js' dist/dh.js
+          grep -q 'aix.js' dist/dh.js
           grep -q 'fetchPriority' src/dh.js
-          grep -q 'preconnect' src/dh.js
+          grep -q 'STATIC_AD_FILES' src/dh.js
