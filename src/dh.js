@@ -21,7 +21,7 @@
   // No manifest request is needed, so ad selection adds no network round trip.
   config = Object.assign({}, config, {
     ads: (STATIC_AD_FILES || []).map(function (filename) {
-      var id = filename.replace(/\\.js$/i, "");
+      var id = filename.replace(/\.js$/i, "");
       return {
         id: id,
         name: id,
