@@ -1,24 +1,7 @@
 {
-  "version": 7,
+  "version": 8,
   "mobileOnly": true,
   "roundSeconds": 60,
   "requestTimeoutMs": 8000,
-  "maxFallbacks": 1,
-  "preconnect": [],
-  "ads": [
-    {
-      "id": "gg",
-      "name": "shang",
-      "url": "https://local.invalid/shang.js",
-      "weight": 50,
-      "enabled": true
-    },
-    {
-      "id": "td",
-      "name": "xia",
-      "url": "https://local.invalid/xia.js",
-      "weight": 50,
-      "enabled": true
-    }
-  ]
+  "preconnect": []
 }
