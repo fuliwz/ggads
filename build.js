@@ -29,7 +29,7 @@ if (!Array.isArray(config.preconnect)) fail('config.preconnect must be an array'
 // Every top-level JavaScript file in dist is an ad creative, except the loader itself.
 if (!fs.existsSync(distPath)) fs.mkdirSync(distPath, { recursive: true });
 const adFiles = fs.readdirSync(distPath, { withFileTypes: true })
-  .filter((entry) => entry.isFile() && /\\.js$/i.test(entry.name) && entry.name.toLowerCase() !== 'dh.js')
+  .filter((entry) => entry.isFile() && /\.js$/i.test(entry.name) && entry.name.toLowerCase() !== 'dh.js')
   .map((entry) => entry.name)
   .sort((a, b) => a.localeCompare(b));
 if (adFiles.length === 0) fail('no ad scripts found in dist/ (expected one or more *.js files other than dh.js)');
@@ -49,7 +49,7 @@ if (!source.includes('fetchPriority') || !source.includes('preconnect')) fail('e
 
 const embedded = source.replace(
   CONFIG_MARKER,
-  `var STATIC_CONFIG = ${JSON.stringify(config)};\\nvar STATIC_AD_FILES = ${JSON.stringify(adFiles)};`
+  `var STATIC_CONFIG = ${JSON.stringify(config)}; var STATIC_AD_FILES = ${JSON.stringify(adFiles)};`
 );
 
 (async () => {
