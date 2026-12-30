@@ -1,9 +1,12 @@
 # GGADS loading notes
 
-- Keep the GGADS loader in the document head with `async`; do not wait for DOMContentLoaded or window load.
-- The selected ad script is served locally from the same Cloudflare Pages deployment: `/shang.js` or `/xia.js`.
-- Preserve the existing 50/50 weighted random rotation, 60-second browser-side rotation state, and one fallback after a definitive network error only.
-- A timeout is ambiguous and does not trigger a second provider, to avoid two ad scripts executing late.
-- Histats remains enabled and independently scheduled through requestIdleCallback (with a setTimeout fallback).
+- Keep the GGADS loader in the publisher document head with `async`; do not wait for DOMContentLoaded or window load.
+- The build scans top-level `dist/*.js` files, excludes `dh.js`, and embeds the sorted ad filename list in the loader.
+- Ad discovery adds no browser request: only the selected ad script is requested.
+- Each ad file has equal selection weight; one ad is selected per page load.
+- Preserve the 60-second browser-side rotation state.
+- A definite network error may fall back through the remaining ads. An ambiguous timeout stops without injecting another script to avoid two scripts executing late.
+- Set high fetch priority on the selected script.
+- Histats remains independently scheduled through requestIdleCallback (with a setTimeout fallback).
 - Script `load` does not prove that an ad creative rendered or was viewable.
-- Diagnostics are local only and do not transmit user data.
+- Diagnostics remain local to the visitor's browser.
